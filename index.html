@@ -103,6 +103,23 @@ section{padding:72px 0;}
 .hero-role-sub{font-size:0.85rem; color:var(--text-muted); font-weight:500; margin-bottom:16px;}
 .hero-summary{font-size:0.87rem; color:var(--text-muted); line-height:1.8; margin-bottom:26px; max-width:490px;}
 
+/* Experience Counter */
+.exp-counter{
+  display:inline-flex; align-items:center; gap:10px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:100px; padding:9px 18px 9px 14px;
+  margin-bottom:26px; box-shadow:var(--shadow);
+}
+.exp-counter-icon{
+  width:26px; height:26px; border-radius:50%; background:var(--grad);
+  display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.72rem; flex-shrink:0;
+}
+.exp-counter-text{font-size:0.82rem; color:var(--text-muted); font-weight:500;}
+.exp-counter-text .exp-value{
+  background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  font-weight:700;
+}
+
 .hero-buttons{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px;}
 .btn{display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:var(--radius-sm); font-family:'Poppins', sans-serif; font-size:0.82rem; font-weight:600; cursor:pointer; text-decoration:none; transition:all var(--tr); border:1.5px solid transparent;}
 .btn-primary{background:var(--grad); color:#fff; border-color:transparent;}
@@ -276,7 +293,7 @@ section{padding:72px 0;}
   background:var(--primary-dim); border:1px solid rgba(56,189,248,0.25); padding:4px 12px; border-radius:100px;
 }
 .edu-logo-box{
-  width:74px; height:74px; border-radius:12px; background:#fff; padding:1px; flex-shrink:0;
+  width:64px; height:64px; border-radius:12px; background:#fff; padding:6px; flex-shrink:0;
   display:flex; align-items:center; justify-content:center; overflow:hidden;
 }
 .edu-logo-box img{width:100%; height:100%; object-fit:contain;}
@@ -382,6 +399,12 @@ footer{background:var(--surface); border-top:1px solid var(--border); padding:24
         <div class="hero-role-line">Python Developer <span class="co">@ MR Softwares</span></div>
         <div class="hero-role-sub">Backend &amp; AI/ML Developer</div>
         <p class="hero-summary">I build scalable backend applications, REST APIs, automation solutions, and AI-powered systems using Python, Django, FastAPI and Machine Learning.</p>
+
+        <div class="exp-counter">
+          <div class="exp-counter-icon"><i class="fas fa-briefcase"></i></div>
+          <div class="exp-counter-text">Experience: <span class="exp-value" id="expCounter">calculating...</span></div>
+        </div>
+
         <div class="hero-buttons">
           <a href="#" class="btn btn-primary" target="_blank" rel="noopener" title="Add your resume PDF link"><i class="fas fa-download"></i> Download Resume</a>
           <a href="#projects" class="btn btn-outline"><i class="fas fa-code"></i> View Projects</a>
@@ -825,7 +848,7 @@ footer{background:var(--surface); border-top:1px solid var(--border); padding:24
       </div>
 
       <div class="edu-course"><strong>Relevant Coursework</strong>Data Structures &amp; Algorithms, DBMS, Operating Systems, Computer Networks, Machine Learning</div>
-      <div class="edu-course"><strong>Final Year Project</strong>AI City Digital Twin — AI-powered digital twin simulating real-time urban scenarios like traffic and infrastructure. Integrates LLaMA 3.2 via Ollama for intelligent decision-making and natural language interaction.</div>
+      <div class="edu-course"><strong>Final Year Project</strong>AI-powered smart systems application — details available on request.</div>
     </div>
   </div>
 </section>
@@ -881,6 +904,66 @@ footer{background:var(--surface); border-top:1px solid var(--border); padding:24
 
 <button id="btt" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
 
+<script>
+/* ===== EXPERIENCE COUNTER ===== */
+const EXP_START_DATE = new Date(2026, 5, 18); // June 18, 2026 (month is 0-indexed: 5 = June)
+
+function calculateExperience(startDate, endDate){
+  let years  = endDate.getFullYear() - startDate.getFullYear();
+  let months = endDate.getMonth() - startDate.getMonth();
+  let days   = endDate.getDate() - startDate.getDate();
+
+  // Borrow days from the previous month if the day count goes negative
+  if (days < 0){
+    months -= 1;
+    // Day 0 of endDate's month = last day of the PREVIOUS month
+    const daysInPrevMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 0).getDate();
+    days += daysInPrevMonth;
+  }
+
+  // Borrow months from years if the month count goes negative
+  if (months < 0){
+    years -= 1;
+    months += 12;
+  }
+
+  return { years, months, days };
+}
+
+function pluralize(value, unit){
+  return `${value} ${unit}${value === 1 ? '' : 's'}`;
+}
+
+function updateExperienceCounter(){
+  const el = document.getElementById('expCounter');
+  if (!el) return;
+
+  const now = new Date();
+  // Guard: if current date is before the start date, show 0
+  if (now < EXP_START_DATE){
+    el.textContent = '0 years 0 months 0 days';
+    return;
+  }
+
+  const { years, months, days } = calculateExperience(EXP_START_DATE, now);
+  el.textContent = `${pluralize(years, 'year')} ${pluralize(months, 'month')} ${pluralize(days, 'day')}`;
+}
+
+function scheduleNextMidnightUpdate(){
+  const now = new Date();
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5); // 5s after midnight, safety buffer
+  const msUntilMidnight = nextMidnight - now;
+
+  setTimeout(() => {
+    updateExperienceCounter();
+    setInterval(updateExperienceCounter, 24 * 60 * 60 * 1000); // then repeat every 24h
+  }, msUntilMidnight);
+}
+
+updateExperienceCounter();        // run immediately on page load
+scheduleNextMidnightUpdate();     // then auto-refresh at each midnight, no reload needed
+
+</script>
 <script>
 const navToggle = document.getElementById('navToggle');
 const navLinks  = document.getElementById('navLinks');
